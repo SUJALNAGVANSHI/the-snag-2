@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title> Nalanda-First Digital Agency</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The Snag is a Nalanda-first digital agency blending ancient wisdom with cutting-edge technology.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/gsap@3.12.2/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/gsap@3.12.2/dist/TextPlugin.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;        /* Dark black background */
+            --bg-secondary: #000000;
+            --text-primary: #000000;     /* Light text */
+            --text-secondary: #ffffff;
+            --accent-primary: #3b82f6;   /* Blue */
+            --accent-secondary: #60a5fa;
+            --neutral-light: #ffffff;
+            --neutral-dark: #111827;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+            overflow-x: hidden;
+        }
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+        .subtle-noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05; pointer-events: none; z-index: 9999;
+            mix-blend-mode: overlay;
+        }
+
+        .massive-heading { 
+            font-size: clamp(4rem, 12vw, 9rem); 
+            line-height: 0.95; 
+            letter-spacing: -0.045em; 
+            font-weight: 900;
+        }
+
+        /* Hero Glow Effect - Blue tech light like footer */
+        .hero-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 255, 255, 0.18), transparent 60%);
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Enhanced Header - Dark theme */
+        .main-header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            padding: 2.5rem 4rem;
+            pointer-events: none;
+            transition: padding 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), background 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .main-header.compact {
+            padding: 1.5rem 4rem;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            background: rgba(15, 15, 15, 0.92);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+        }
+        .header-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+        }
+        .logo-text {
+            font-size: 0rem;
+            font-weight: 900;
+            letter-spacing: -0.045em;
+            color: var(--text-secondary);
+            position: relative;
+        }
+        .logo-text::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--accent-primary), transparent);
+            opacity: 0.6;
+            filter: blur(8px);
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; transform: scaleX(0.9); }
+            50% { opacity: 0.7; transform: scaleX(1.1); }
+        }
+        .logo-text span {
+            display: inline-block;
+            will-change: transform;
+        }
+        .nav-links {
+            display: flex;
+            gap: 3.5rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 500;
+        }
+        .nav-links a {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Service Panels */
+        .service-panel {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 8vh;
+            opacity: 0;
+            transform: translateY(100px) scale(0.98);
+            will-change: opacity, transform;
+        }
+        .service-panel.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: all 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .service-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+            transform: skewX(-45deg) translateX(-150%);
+            transition: transform 1.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+            pointer-events: none;
+        }
+        .service-panel.visible::before {
+            transform: skewX(-45deg) translateX(150%);
+        }
+        .service-panel h3 {
+            font-size: clamp(4rem, 9vw, 8rem);
+            line-height: 1.05;
+            letter-spacing: -0.055em;
+            font-weight: 900;
+        }
+
+        /* Founder Area */
+        .founder-wrap {
+            perspective: 1400px;
+            position: relative;
+        }
+        .founder-portrait {
+            width: 100%;
+            max-width: 680px;
+            border-radius: 2rem;
+            filter: saturate(0.2) contrast(1.1);
+            transition: filter 1s cubic-bezier(0.165, 0.84, 0.44, 1), transform 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.25);
+            will-change: transform, filter;
+        }
+        .founder-portrait:hover {
+            filter: saturate(1) contrast(1);
+            transform: scale(1.02);
+        }
+
+        /* Portfolio Carousel */
+        #portfolio-carousel {
+            position: relative;
+            overflow: hidden;
+            padding: 160px 0;
+            background: var(--neutral-light);
+        }
+        .carousel-rail {
+            display: flex;
+            width: max-content;
+            animation: glideLeft 90s linear infinite;
+        }
+        .carousel-strip {
+            display: flex;
+            gap: 4rem;
+            padding: 0 4rem;
+        }
+        .carousel-entry {
+            flex-shrink: 0;
+            width: 520px;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.15);
+            opacity: 0.92;
+            transition: opacity 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .carousel-entry:hover {
+            opacity: 1;
+            transform: translateY(-10px);
+        }
+        .carousel-entry img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .carousel-entry:hover img {
+            transform: scale(1.08);
+        }
+        @keyframes glideLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Highlighted Projects */
+        #highlighted-projects {
+            position: relative;
+            overflow: hidden;
+            padding: 160px 0;
+            background: var(--neutral-light);
+        }
+        .projects-rail {
+            display: flex;
+            width: max-content;
+            animation: glideLeft 140s linear infinite;
+        }
+        .projects-strip {
+            display: flex;
+            gap: 5rem;
+            padding: 0 5rem;
+        }
+        .project-panel {
+            flex-shrink: 0;
+            width: 540px;
+            height: 640px;
+            overflow: hidden;
+            border-radius: 2rem;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.2);
+            opacity: 0.92;
+            transition: all 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .project-panel:hover {
+            opacity: 1;
+            transform: translateY(-15px) scale(1.02);
+        }
+        .project-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .project-panel:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Metrics Area */
+        #metrics {
+            padding: 180px 0;
+            background: var(--bg-primary);
+            position: relative;
+        }
+        .metrics-panel {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 90px 4rem;
+            background: var(--neutral-light);
+            border-radius: 2.5rem;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(80px) scale(0.98);
+            will-change: opacity, transform;
+        }
+        .metrics-panel.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: all 1.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .metric-entry .metric-value {
+            font-size: clamp(5rem, 9vw, 8rem);
+            font-weight: 900;
+            letter-spacing: -0.055em;
+            background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .metric-entry .metric-desc {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin-top: 1.2rem;
+            opacity: 0.85;
+        }
+
+        /* Elegant Footer */
+        .elegant-footer {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: 90px 0 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        .footer-aura {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.12), transparent 60%);
+            opacity: 0;
+            transition: opacity 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .elegant-footer:hover .footer-aura {
+            opacity: 1;
+        }
+        .footer-heading {
+            font-size: clamp(5rem, 14vw, 11rem);
+            font-weight: 900;
+            letter-spacing: -0.065em;
+            line-height: 0.92;
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .footer-tagline {
+            text-align: center;
+            font-size: 1.3rem;
+            opacity: 0.75;
+            margin-bottom: 5rem;
+        }
+        .network-icons {
+            display: flex;
+            justify-content: center;
+            gap: 3.5rem;
+            margin-bottom: 5rem;
+        }
+        .network-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.08);
+            border: 2px solid rgba(59, 130, 246, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            transition: all 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .network-icon::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, var(--accent-primary), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .network-icon:hover {
+            transform: translateY(-12px) scale(1.08);
+            border-color: var(--accent-primary);
+            box-shadow: 0 25px 50px rgba(59, 130, 246, 0.25);
+        }
+        .network-icon:hover::before {
+            opacity: 0.5;
+        }
+        .footer-copyright {
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0.55;
+            letter-spacing: 0.12em;
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-secondary);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .loader-label {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -0.035em;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="loader-overlay" id="loader-overlay">
+        <div class="loader-label">The Snag</div>
+    </div>
+
+    <div class="subtle-noise"></div>
+
+    <!-- Header -->
+    <header class="main-header" id="main-header">
+        <div class="header-wrapper">
+            <div class="logo-text">
+                <span>T</span><span>H</span><span>E</span> <span>S</span><span>N</span><span>A</span><span>G</span><span>.</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#portfolio-carousel">Services</a>
+                <a href="# expert">Client</a>
+                <a href="#connect">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="h-screen flex flex-col justify-center px-10 relative overflow-hidden">
+        <!-- Blue tech glow background -->
+        <div class="hero-glow"></div>
+        
+        <div class="max-w-7xl mx-auto w-full relative z-10">
+            <h1 class="massive-heading font-black mb-14 text-white">
+                <div class="overflow-hidden"><span class="block hero-phrase">NALANDA</span></div>
+                <div class="overflow-hidden"><span class="block hero-phrase">FIRST</span></div>
+                <div class="overflow-hidden"><span class="block hero-phrase text-blue-400/80">DIGITAL GROWTH</span></div>
+                <div class="overflow-hidden"><span class="block hero-phrase">COMPANY</span></div>
+            </h1>
+            <div class="flex flex-col md:flex-row justify-between items-end gap-14">
+                <p class="text-xl md:text-2xl max-w-2xl leading-relaxed opacity-80 text-gray-300" id="hero-desc">
+                    We craft meaningful digital experiences by combining timeless wisdom with modern innovation. 
+    Inspired by the ancient university of Nalanda, where deep knowledge and thoughtful craftsmanship come together.
+                </p>
+                <div class="text-sm uppercase tracking-widest opacity-40 scroll-hint text-gray-500">
+                    Scroll to Explore ↓
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Carousel -->
+    <section id="portfolio-carousel" class="relative">
+        <div class="carousel-rail">
+            <div class="carousel-strip">
+                <div class="carousel-entry"><img src="https://cdn.prod.website-files.com/647cfe1f8a1b4d7414a4458a/67ab68ad497486028c98fdc5_AD_4nXeoPGiGhkoDB4nNiUDP5FbcWSYrkZZJTkoL8oSMUUDWHWWwk1I61eKkxO834mefBB46saNiNB5_GOZ-3veBmeCXZYgKumXXrxcAdAcbBVwK3XPqVii_KRH0E1KIIvqcDnlhHXsq.webp" alt="Indian Website Design"></div>
+                <div class="carousel-entry"><img src="https://i.graphicmama.com/blog/wp-content/uploads/2022/06/17123636/MBM-Web-Design-and-SEO-Agency-1024x576.jpg" alt="Indian Agency Portfolio"></div>
+                <div class="carousel-entry"><img src="https://htmlburger.com/blog/wp-content/uploads/2023/05/Design-Agency-Websites-Example-Ejeeban-Design-Agency-Expertese.png" alt="Indian UI/UX Example"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-1_-E-Commerce-Apps.jpg" alt="Indian App UI"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-3_-Productivity-Apps.jpg" alt="Indian Mobile App"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-4_-Finance-Apps.jpg" alt="Indian Finance App"></div>
+                <div class="carousel-entry"><img src="https://uistudioz.com/wp-content/uploads/2025/06/Learning-App.png" alt="Indian Learning App UI"></div>
+                <div class="carousel-entry"><img src="https://cms.pixso.net/images/cover/travel-app-ui.png" alt="Indian Travel App Design"></div>
+            </div>
+            <div class="carousel-strip">
+                <div class="carousel-entry"><img src="https://cdn.prod.website-files.com/647cfe1f8a1b4d7414a4458a/67ab68ad497486028c98fdc5_AD_4nXeoPGiGhkoDB4nNiUDP5FbcWSYrkZZJTkoL8oSMUUDWHWWwk1I61eKkxO834mefBB46saNiNB5_GOZ-3veBmeCXZYgKumXXrxcAdAcbBVwK3XPqVii_KRH0E1KIIvqcDnlhHXsq.webp" alt="Indian Website Design"></div>
+                <div class="carousel-entry"><img src="https://i.graphicmama.com/blog/wp-content/uploads/2022/06/17123636/MBM-Web-Design-and-SEO-Agency-1024x576.jpg" alt="Indian Agency Portfolio"></div>
+                <div class="carousel-entry"><img src="https://htmlburger.com/blog/wp-content/uploads/2023/05/Design-Agency-Websites-Example-Ejeeban-Design-Agency-Expertese.png" alt="Indian UI/UX Example"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-1_-E-Commerce-Apps.jpg" alt="Indian App UI"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-3_-Productivity-Apps.jpg" alt="Indian Mobile App"></div>
+                <div class="carousel-entry"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-4_-Finance-Apps.jpg" alt="Indian Finance App"></div>
+                <div class="carousel-entry"><img src="https://uistudioz.com/wp-content/uploads/2025/06/Learning-App.png" alt="Indian Learning App UI"></div>
+                <div class="carousel-entry"><img src="https://cms.pixso.net/images/cover/travel-app-ui.png" alt="Indian Travel App Design"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy / Founder -->
+    <section id="philosophy" class="py-64 bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
+        <div class="max-w-7xl mx-auto px-10">
+            <div class="grid md:grid-cols-2 gap-24 items-center">
+                <div class="space-y-14">
+                    <h2 class="text-6xl md:text-8xl font-black leading-tight">
+                        The world is noisy.<br>We build <span class="text-[var(--accent-primary)]">resonance.</span>
+                    </h2>
+                    <p class="text-xl md:text-2xl text-gray-200 leading-relaxed">
+                        Most agencies chase algorithms. We chase human psychology rooted in the timeless pursuit of knowledge from ancient Nalanda.
+                    </p>
+                    <div class="h-px bg-[var(--text-secondary)]/10"></div>
+                    <div class="grid grid-cols-2 gap-14">
+                        <div>
+                            <p class="text-sm uppercase opacity-40 mb-4">Strategy</p>
+                            <p class="text-lg">Data-driven clarity for complex markets.</p>
+                        </div>
+                        <div>
+                            <p class="text-sm uppercase opacity-40 mb-4">Execution</p>
+                            <p class="text-lg">Uncompromising quality in every detail.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="founder-wrap">
+                    <img src="https://i.ibb.co/v6T4yrgZ/Sujal-Nagvanshi.png" alt="Sujal Nagvanshi" class="founder-portrait">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expertise -->
+    <section id="expertise" class="py-36 bg-[var(--bg-primary)]">
+        <div class="max-w-7xl mx-auto px-10 mb-36">
+            <h1 class="text-sm uppercase tracking-widest font-medium text-gray-500">PREMIUM SERVICES WE DEALS IN</h1>
+        </div>
+        <div class="space-y-0">
+            <div class="service-panel bg-[var(--neutral-light)] p-24">
+                <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+                    <h3>Website<br>Designing</h3>
+                    <p class="text-xl text-gray-600">Conversion-focused, lightning-fast digital presences</p>
+                </div>
+            </div>
+            <div class="service-panel bg-[var(--bg-secondary)] text-[var(--text-secondary)] p-24">
+                <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+                    <h3>App<br>Designing</h3>
+                    <p class="text-xl text-gray-200">Intuitive mobile experiences that drive retention and loyalty.</p>
+                </div>
+            </div>
+            <div class="service-panel bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] text-[var(--text-secondary)] p-24">
+                <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+                    <h3>Branding</h3>
+                    <p class="text-xl text-white/85">Cinematic storytelling and design that captures attention instantly.</p>
+                </div>
+            </div>
+            <div class="service-panel bg-[var(--neutral-dark)] text-[var(--text-secondary)] p-24">
+                <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+                    <h3>SAAS<br>Product</h3>
+                    <p class="text-xl text-gray-200">We build automated engines that distribute your message seamlessly across platforms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics -->
+    <section id="metrics">
+        <div class="metrics-panel" id="metrics-panel">
+            <div class="metric-entry">
+                <div class="metric-value"><span class="counter" id="counter-clients">0</span>+</div>
+                <div class="metric-desc">Trusted Clients across <br> (New zealand, Dubai, PAN India ,Sri Lanka, Canada & US) </br></div>
+            </div>
+            <div class="metric-entry">
+                <div class="metric-value"><span class="counter" id="counter-projects">0</span>+</div>
+                <div class="metric-desc">Projects Delivered</div>
+            </div>
+            <div class="metric-entry">
+                <div class="metric-value"><span class="counter" id="counter-days">0</span>+</div>
+                <div class="metric-desc">Days of Distributing IT Services</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Highlighted Projects -->
+    <section id="highlighted-projects" class="relative">
+        <div class="absolute top-24 left-1/2 -translate-x-1/2 text-7xl md:text-9xl font-black opacity-20 z-20">
+            
+        </div>
+        <div class="projects-rail">
+            <div class="projects-strip">
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-1_-E-Commerce-Apps.jpg" alt="Indian E-Commerce App"></div>
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-3_-Productivity-Apps.jpg" alt="Indian Productivity App"></div>
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-4_-Finance-Apps.jpg" alt="Indian Finance App"></div>
+                <div class="project-panel"><img src="https://uistudioz.com/wp-content/uploads/2025/06/Learning-App.png" alt="Indian Learning App UI"></div>
+                <div class="project-panel"><img src="https://cms.pixso.net/images/cover/travel-app-ui.png" alt="Indian Travel App"></div>
+                <div class="project-panel"><img src="https://cdn.prod.website-files.com/647cfe1f8a1b4d7414a4458a/67ab68ad497486028c98fdc5_AD_4nXeoPGiGhkoDB4nNiUDP5FbcWSYrkZZJTkoL8oSMUUDWHWWwk1I61eKkxO834mefBB46saNiNB5_GOZ-3veBmeCXZYgKumXXrxcAdAcbBVwK3XPqVii_KRH0E1KIIvqcDnlhHXsq.webp" alt="Indian Website Mockup"></div>
+                <div class="project-panel"><img src="https://htmlburger.com/blog/wp-content/uploads/2023/05/Design-Agency-Websites-Example-Ejeeban-Design-Agency-Expertese.png" alt="Indian Agency Website"></div>
+                <div class="project-panel"><img src="https://i.graphicmama.com/blog/wp-content/uploads/2022/06/17123636/MBM-Web-Design-and-SEO-Agency-1024x576.jpg" alt="Indian SEO Agency Design"></div>
+                <div class="project-panel"><img src="https://duck.design/wp-content/uploads/2025/03/Startup-UI-UX-Design-Agencies-scaled.jpg" alt="Indian Startup UI/UX"></div>
+                <div class="project-panel"><img src="https://static.startuptalky.com/2024/03/Top-Graphic-Design-Company-in-India-StartupTalky.jpg" alt="Indian Graphic Design"></div>
+            </div>
+            <div class="projects-strip">
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-1_-E-Commerce-Apps.jpg" alt="Indian E-Commerce App"></div>
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-3_-Productivity-Apps.jpg" alt="Indian Productivity App"></div>
+                <div class="project-panel"><img src="https://wp-media-design-studio.s3.us-east-1.amazonaws.com/uploads/2025/02/Category-4_-Finance-Apps.jpg" alt="Indian Finance App"></div>
+                <div class="project-panel"><img src="https://uistudioz.com/wp-content/uploads/2025/06/Learning-App.png" alt="Indian Learning App UI"></div>
+                <div class="project-panel"><img src="https://cms.pixso.net/images/cover/travel-app-ui.png" alt="Indian Travel App"></div>
+                <div class="project-panel"><img src="https://cdn.prod.website-files.com/647cfe1f8a1b4d7414a4458a/67ab68ad497486028c98fdc5_AD_4nXeoPGiGhkoDB4nNiUDP5FbcWSYrkZZJTkoL8oSMUUDWHWWwk1I61eKkxO834mefBB46saNiNB5_GOZ-3veBmeCXZYgKumXXrxcAdAcbBVwK3XPqVii_KRH0E1KIIvqcDnlhHXsq.webp" alt="Indian Website Mockup"></div>
+                <div class="project-panel"><img src="https://htmlburger.com/blog/wp-content/uploads/2023/05/Design-Agency-Websites-Example-Ejeeban-Design-Agency-Expertese.png" alt="Indian Agency Website"></div>
+                <div class="project-panel"><img src="https://i.graphicmama.com/blog/wp-content/uploads/2022/06/17123636/MBM-Web-Design-and-SEO-Agency-1024x576.jpg" alt="Indian SEO Agency Design"></div>
+                <div class="project-panel"><img src="https://duck.design/wp-content/uploads/2025/03/Startup-UI-UX-Design-Agencies-scaled.jpg" alt="Indian Startup UI/UX"></div>
+                <div class="project-panel"><img src="https://static.startuptalky.com/2024/03/Top-Graphic-Design-Company-in-India-StartupTalky.jpg" alt="Indian Graphic Design"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Connect -->
+    <section id="connect" class="py-64 bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
+        <div class="max-w-7xl mx-auto px-10 text-center">
+            <h2 class="massive-heading font-black mb-36">LET'S TALK.</h2>
+            <div class="grid md:grid-cols-3 gap-24 text-left border-t border-[var(--text-secondary)]/10 pt-24">
+                <div>
+                    <p class="text-xs uppercase opacity-40 mb-5">Location</p>
+                    <p class="text-xl">Biharsharif, India<br>Near Ancient Nalanda</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase opacity-40 mb-5">Inquiries</p>
+                    <p class="text-3xl hover:text-[var(--accent-primary)] transition">hello@thesnag.in</p>
+                    <p class="text-2xl mt-5 hover:text-[var(--accent-primary)] transition">+91 9835723367</p>
+                </div>
+                <div class="flex justify-end gap-10">
+                    <div class="w-18 h-18 rounded-full border-2 border-[var(--text-secondary)]/25 flex items-center justify-center text-xl cursor-pointer hover:bg-[var(--accent-primary)] hover:border-[var(--accent-primary)] transition">In</div>
+                    <div class="w-18 h-18 rounded-full border-2 border-[var(--text-secondary)]/25 flex items-center justify-center text-xl cursor-pointer hover:bg-[var(--accent-primary)] hover:border-[var(--accent-primary)] transition">Tw</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Elegant Footer -->
+    <footer class="elegant-footer">
+        <div class="footer-aura"></div>
+        <div class="max-w-7xl mx-auto px-10 text-center relative z-10">
+            <h2 class="footer-heading">The Snag</h2>
+            <p class="footer-tagline">Nalanda-First Digital Agency</p>
+            <div class="network-icons">
+                <div class="network-icon">Be</div>
+                <div class="network-icon">Dr</div>
+                <div class="network-icon">In</div>
+                <div class="network-icon">Tw</div>
+            </div>
+            <p class="footer-copyright">
+                © 2025 The Snag — CRAFTED WITH RESONANCE FROM NALANDA REGION, INDIA
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+        // Loader
+        gsap.to("#loader-overlay", { opacity: 0, duration: 1.4, delay: 1, onComplete: () => document.getElementById("loader-overlay").remove() });
+
+        // Lenis setup
+        const lenis = new Lenis({ lerp: 0.08 });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Header compact on scroll
+        lenis.on('scroll', ({ scroll }) => {
+            document.getElementById('main-header').classList.toggle('compact', scroll > 100);
+        });
+
+        // Logo stagger animation
+        gsap.from(".logo-text span", {
+            y: 120,
+            opacity: 0,
+            stagger: 0.06,
+            duration: 1.2,
+            ease: "power4.out",
+            delay: 1.2
+        });
+
+        // Hero phrases animation
+        gsap.from(".hero-phrase", {
+            opacity: 0,
+            scale: 0.95,
+            y: 80,
+            stagger: 0.25,
+            duration: 1.8,
+            ease: "power4.out",
+            delay: 1.2
+        });
+        gsap.to("#hero-desc", {
+            opacity: 0.8,
+            y: 0,
+            duration: 1.6,
+            delay: 2.2,
+            ease: "power4.out"
+        });
+
+        // Service panels trigger
+        gsap.utils.toArray(".service-panel").forEach((panel) => {
+            ScrollTrigger.create({
+                trigger: panel,
+                start: "top 80%",
+                onEnter: () => panel.classList.add("visible")
+            });
+        });
+
+        // Founder interaction - more subtle tilt
+        const founderWrap = document.querySelector('.founder-wrap');
+        const founderPortrait = document.querySelector('.founder-portrait');
+        if (founderWrap && founderPortrait) {
+            founderWrap.addEventListener('mousemove', (e) => {
+                const rect = founderWrap.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                gsap.to(founderPortrait, {
+                    rotationY: x * 15,
+                    rotationX: -y * 15,
+                    duration: 0.6,
+                    ease: "power3.out"
+                });
+            });
+            founderWrap.addEventListener('mouseleave', () => {
+                gsap.to(founderPortrait, { rotationY: 0, rotationX: 0, duration: 1.2, ease: "elastic.out(1.4, 0.4)" });
+            });
+        }
+
+        // Metrics trigger + counters
+        ScrollTrigger.create({
+            trigger: "#metrics",
+            start: "top 75%",
+            onEnter: () => {
+                document.getElementById("metrics-panel").classList.add("visible");
+
+                gsap.to("#counter-clients", {
+                    innerHTML: 52,
+                    duration: 3.2,
+                    ease: "power4.out",
+                    snap: { innerHTML: 1 },
+                    onUpdate: () => document.getElementById("counter-clients").innerHTML = Math.round(gsap.getProperty("#counter-clients", "innerHTML"))
+                });
+
+                gsap.to("#counter-projects", {
+                    innerHTML: 729,
+                    duration: 3.8,
+                    ease: "power4.out",
+                    snap: { innerHTML: 1 },
+                    delay: 0.4,
+                    onUpdate: () => document.getElementById("counter-projects").innerHTML = Math.round(gsap.getProperty("#counter-projects", "innerHTML"))
+                });
+
+                gsap.to("#counter-days", {
+                    innerHTML: 504,
+                    duration: 3.2,
+                    ease: "power4.out",
+                    snap: { innerHTML: 1 },
+                    delay: 0.8,
+                    onUpdate: () => document.getElementById("counter-days").innerHTML = Math.round(gsap.getProperty("#counter-days", "innerHTML"))
+                });
+            }
+        });
+    </script>
+</body>
+</html>
